@@ -14,10 +14,13 @@ name = "game_app"
 path = "src/main.rs"
 
 [dependencies]
-bevy = { workspace = true, features = ["android-game-activity"] }
+bevy.workspace = true
 game_core = { path = "../game_core" }
 game_content = { path = "../game_content" }
 log.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+bevy = { workspace = true, features = ["android-game-activity"] }
 
 [package.metadata.android]
 package = "com.engdev.annelids2future"

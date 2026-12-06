@@ -163,7 +163,8 @@ fn sync_sprites(
     }
 }
 
-// Android entrypoint (Bevy uses android-game-activity / GameActivity). This is a best-effort setup.
+// Android entrypoint (best-effort). On Android, Bevy expects a GameActivity entrypoint.
+#[cfg(target_os = "android")]
 #[bevy_main]
 pub fn android_main() {
     run();
