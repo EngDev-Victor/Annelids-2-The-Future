@@ -1,0 +1,41 @@
+name: Android APK (template)
+
+# This workflow is a TEMPLATE for when game_app becomes a playable Bevy/Android app.
+# It will NOT produce a playable APK until the Android app entrypoint and assets are wired.
+# Current status: game_core compiles; game_app is scaffold only.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk
+
+      - name: Set up Android SDK/NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK
+        run: sdkmanager "ndk;26.1.10909125" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Build game_app (Android arm64)
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/26.1.10909125
+        run: |
+          # TODO: replace with real Bevy Android packaging (e.g. cargo-apk / xbuild / gradle project)
+          # This command will only work after game_app is configured for Android.
+          cargo ndk -t arm64-v8a -o ./apk-out build -p game_app --release
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: annelids2-future-android
+          path: apk-out/

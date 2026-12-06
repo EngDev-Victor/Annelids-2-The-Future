@@ -1,0 +1,11 @@
+[package]
+name = "game_app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+bevy.workspace = true
+game_core = { path = "../game_core" }
+game_content = { path = "../game_content" }
+log.workspace = true

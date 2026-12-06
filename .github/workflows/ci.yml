@@ -1,0 +1,18 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check game_core
+        run: cargo check -p game_core
+      - name: Test game_core
+        run: cargo test -p game_core
+      - name: Check tools_apak
+        run: cargo check -p tools_apak
