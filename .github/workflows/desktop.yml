@@ -1,0 +1,24 @@
+name: Desktop Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux deps (Bevy)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libx11-dev libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+      - name: Build game_app
+        run: cargo build -p game_app --release
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: annelids2-future-linux
+          path: target/release/game_app

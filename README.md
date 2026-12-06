@@ -20,13 +20,22 @@ Remake/reboot planejado do **Annelids (cz.gdmt.AnnelidsDemo v1.122.4)** com foco
 
 ## Status atual (base criada)
 - Workspace Rust criado
-- `game_core` compila (`cargo check -p game_core`)
+- `game_core` compila e tem testes de fumaça (`cargo test -p game_core`)
 - Protótipo de simulação implementado:
   - terreno bitmap destrutível (`carve_circle`)
   - worms (vida, mira, movimento básico, gravidade)
   - projéteis balísticos + bounce/fuse
   - explosão com dano em área e knockback
-- `tools_apak` implementado (código-fonte) com comandos: `info`, `carve`, `strings`, `maps-index`
+- `game_app` (Bevy) com protótipo jogável inicial (desktop): terreno simples, 2 worms, hotseat local por Tab, tiro
+- `tools_apak` com comandos: `info`, `carve`, `strings`, `maps-index`
+- Workflows GitHub Actions: `ci.yml`, `desktop.yml`, `android-apk.yml` (template)
+
+## Controles (protótipo desktop)
+- `A/D` ou `←/→`: mover
+- `W/S` ou `↑/↓`: mirar
+- `F` ou `Enter`: atirar
+- `Space`: pular
+- `Tab`: alternar worm (hotseat local)
 
 ## Achados da engenharia reversa (APK original)
 - Pacote: `cz.gdmt.AnnelidsDemo` 1.122.4 (XAPK com splits)
