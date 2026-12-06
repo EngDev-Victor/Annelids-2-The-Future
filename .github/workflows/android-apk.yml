@@ -1,8 +1,6 @@
-name: Android APK (template)
+name: Android APK (best-effort)
 
-# This workflow is a TEMPLATE for when game_app becomes a playable Bevy/Android app.
-# It will NOT produce a playable APK until the Android app entrypoint and assets are wired.
-# Current status: game_core compiles; game_app is scaffold only.
+# Best-effort Bevy/Android build. May require tweaks depending on Bevy/NDK compatibility.
 
 on:
   workflow_dispatch:
@@ -15,27 +13,38 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi
+          targets: aarch64-linux-android
 
-      - name: Install cargo-ndk
-        run: cargo install cargo-ndk
+      - name: Install Linux deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libx11-dev libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
       - name: Set up Android SDK/NDK
         uses: android-actions/setup-android@v3
 
-      - name: Install NDK
-        run: sdkmanager "ndk;26.1.10909125" "platforms;android-34" "build-tools;34.0.0"
+      - name: Install Android packages
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125"
 
-      - name: Build game_app (Android arm64)
+      - name: Install cargo-apk
+        run: cargo install cargo-apk
+
+      - name: Build APK (arm64)
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/26.1.10909125
-        run: |
-          # TODO: replace with real Bevy Android packaging (e.g. cargo-apk / xbuild / gradle project)
-          # This command will only work after game_app is configured for Android.
-          cargo ndk -t arm64-v8a -o ./apk-out build -p game_app --release
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}/ndk/26.1.10909125
+        run: cargo apk build -p game_app --release --target aarch64-linux-android
 
-      - name: Upload artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: annelids2-future-android
-          path: apk-out/
+          name: annelids2-future-apk
+          path: |
+            target/**/apk/**/*.apk
+            target/release/apk/**/*.apk
